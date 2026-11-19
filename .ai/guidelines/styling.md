@@ -28,3 +28,17 @@
 - Headings: `<flux:heading size="xl">` for a page title (see `x-admin.page-header`),
   `size="lg"` for a form section. No per-heading `text-*` utilities.
 - Screen layout criteria (lists, forms, widths, save bar) live in `ui.md`.
+
+## Public pages on a phone
+
+- **A grid or flex column that holds a form, a long button or a select carries `min-w-0`.**
+  A grid item does not shrink below its content by default, so one line that cannot wrap
+  stretches the column past the screen and the whole page scrolls sideways. Seen in
+  cierzo-formacion, 19/11/2026: the contact form column and the oposición chooser cards, both
+  at 450 px wide on a 375 px phone.
+- **A button whose label can be long wraps it:** Flux buttons never break their text, so add
+  `h-auto! min-h-[…] py-3 whitespace-normal!` («Diputación Provincial de Zaragoza (DPZ)»).
+- **Card padding steps down on a phone** (`p-6 sm:p-8`): 32 px on each side of a card inside a
+  24 px page gutter leaves too little room for a two-word label.
+- **Check every public page at 390 px** before calling a public change done, comparing
+  `scrollWidth` with `clientWidth` (how in Orca: `apps/ui.md`, «Móvil»).

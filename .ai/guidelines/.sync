@@ -7,7 +7,6 @@ cd818d26fb92 javascript.md
 3297b02bf253 permissions.md
 f8f0aa65bb11 php.md
 d0da2bcc44b2 refactoring.md
-3a7f1d8589fc styling.md
 eb83eac24fbe testing.md
 5628f9c4f590 guias-comunes.md
 d4a38f5346dd mcp.md
@@ -15,4 +14,5 @@ ecfc82e494e3 livewire.md
 d6ed859e22f1 formatting.md
 50d334af8ea0 git.md
 6ed79e24d219 gotchas.md
-9ef1a92b49c2 ui.md
+55083e20b98c styling.md
+c27af9795c4c ui.md

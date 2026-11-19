@@ -91,7 +91,7 @@ contrasta al repasar. Los componentes que las implementan viven en
   (abajo, «Selectores y fechas»).
 - **Guardar y Cancelar:** barra fija abajo, con fondo sólido igual al de la página
   (`bg-background`), siempre visible.
-- **Anchos:** listados a ancho completo, con el buscador de ancho fijo. Fichas
+- **Anchos:** listados a ancho completo, con el buscador de ancho fijo (en el móvil, a toda la fila). Fichas
   estrechas y centradas: `max-w-3xl` con pestañas, `max-w-2xl` en un formulario corto.
   La barra de Guardar/Cancelar a todo el ancho y la página con `pb-28` para que no tape
   el último campo.
@@ -125,3 +125,28 @@ contrasta al repasar. Los componentes que las implementan viven en
   `tests/Unit/NativeDateFieldsTest.php` lo vigila (cópialo de app-template): falla con un campo así
   en una vista nueva, y su lista de vistas antiguas solo encoge. Al tocar una de esas vistas, pasa
   sus fechas al calendario y quítala de la lista.
+
+### Móvil
+
+El admin también se usa desde el móvil. Mismos criterios que `apps/ui.md`, con los componentes de
+aquí. Visto en cierzo-formacion, 19/11/2026: 73 pantallas con el margen doble y la página entera
+desplazándose de lado en los listados con vistas.
+
+- **El bloque del usuario (avatar, nombre y su menú con «Perfil» y «Cerrar sesión») va abajo de la
+  barra lateral también en el móvil.** La cabecera del móvil lleva solo la hamburguesa: nada de un
+  «Salir» suelto en ella.
+- **En una fila estrecha, lo secundario baja debajo del título** (`flex-col` y `sm:flex-row`).
+- **La cabecera de la pantalla: título arriba y botones debajo** cuando no caben a su lado.
+  `x-admin.page-header` lo hace solo (`flex-wrap`, título con `min-w-48 flex-1`); una cabecera de
+  listado escrita a mano lleva `flex flex-wrap justify-between gap-4`. Un menú de tres puntos solo
+  cabe y se queda a la derecha.
+- **El buscador ocupa la fila en el móvil** (`w-full sm:w-72` en `x-admin.search-input`).
+- **Un solo margen lateral en el móvil.** `flux:main` ya pone el suyo (`p-6 lg:p-8`); la raíz de
+  cada pantalla lleva `lg:p-8`, no `p-8`. La barra `sticky` de Guardar, que sangra hasta el borde,
+  lleva `-mx-6 px-6 lg:-mx-8 lg:px-8`: con `-mx-8` a secas sobresale 8 px.
+- **Las pestañas segmentadas (`flux:tabs variant="segmented"`) se deslizan dentro de su caja:**
+  `class="max-w-full overflow-x-auto [scrollbar-width:none]"`, y un `<fieldset>` que las contenga
+  lleva `min-w-0`.
+- **`tests/Unit/AdminMobileLayoutTest.php` lo vigila** (cópialo de cierzo-formacion): falla con un
+  `p-8` o un `-mx-8` en una vista del admin, o con unas pestañas segmentadas sin `overflow-x-auto`.
+- **Se revisa a 390 px de ancho**, con cada rol. Cómo hacerlo en Orca, en `apps/ui.md` («Móvil»).
