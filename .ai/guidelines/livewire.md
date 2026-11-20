@@ -6,7 +6,7 @@
 
 ## File Naming
 - `⚡` prefix indicates Livewire component (SFC or MFC)
-- `pages::admin.products.edit` → `resources/views/pages/admin/products/⚡edit.blade.php`
+- `pages::users.edit` → `resources/views/pages/users/⚡edit.blade.php`
 
 ## Full-Page Routes
 ```php
@@ -28,16 +28,6 @@ Route::livewire('/posts/{post}/edit', 'pages::post.edit')
     ->can('update', 'post');
 ```
 - The route parameter name (e.g., `'post'`) must match the model variable in `->can()`
-
-## `wire:navigate` only behind the login
-- **The public site never uses `wire:navigate`**: no links, and no `navigate: true` in a
-  redirect (thank-you pages included). Every public page is a normal page load.
-- Use it in the admin and other logged-in areas, where it makes the app feel faster.
-- Why: with `wire:navigate` only the `<body>` changes, so whatever starts once per page
-  load stops on the second page. Third-party embeds go blank (rukops, 13/11/2026: the
-  TidyCal calendar on `/contacto` stayed empty when you came back to it), and GTM tags fired on
-  "All pages" (Meta, LinkedIn, a conversion on the thank-you page) count only the first page.
-  The speed gain does not make up for that on a marketing site.
 
 ## Deferred Loading (Skeleton Pattern)
 Use `wire:init` + `$loaded` flag to show skeletons while heavy data loads. This makes `wire:navigate` transitions feel instant.
@@ -110,13 +100,13 @@ public array $interestOptions = [];
 - Test it: `->set('redirectTo', 'https://example.com')` throws `CannotUpdateLockedPropertyException`. `ruklab/toolkit` does not email that exception, so a `wire:model` on a locked property only fails in the browser: cover the form with a test that sets each bound field.
 
 ## Form Classes
-- Location: `app/Livewire/Forms/{Module}/` → e.g., `app/Livewire/Forms/Catalog/ProductForm.php`
+- Location: `app/Livewire/Forms/{Module}/` → e.g., `app/Livewire/Forms/Users/UserForm.php`
 - Form handles: validation (`rules()`, `messages()` or `#[Validate]` attrs), form state (public properties), save methods (`save()`, `autoSave*()`)
 - Component handles: authorization (`$this->authorize()`), UI state (modals), toasts/notifications
 - Template binding: `wire:model="form.title"`
 
 ## Services
-- Location: `app/Services/{Module}/` → e.g., `app/Services/Catalog/ProductService.php`, `app/Services/Lead/LeadService.php`, `app/Services/Seo/SeoService.php`
+- Location: `app/Services/{Module}/` → e.g., `app/Services/Users/UserService.php`
 - Use Form for: simple CRUD, field updates, validation
 - Use Service for: multi-model operations, notifications, events, transactions, workflow transitions
 - Pattern: Form validates and delegates to Service for complex logic

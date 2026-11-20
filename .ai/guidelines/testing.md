@@ -1,8 +1,8 @@
 # Testing
 
 ## Folder Structure
-Pattern: `tests/Feature/{ClassType}/{Module}/` (type first, then module — Catalog, Blog, Lead, Seo, etc.)
-- `tests/Feature/Commands/Catalog/`, `tests/Feature/Jobs/Lead/`, etc.
+Pattern: `tests/Feature/{ClassType}/{Module}/` (type first, then module — Users, Billing, etc.)
+- `tests/Feature/Commands/App/`, `tests/Feature/Jobs/Billing/`, etc.
 - `tests/Feature/Models/`, `tests/Feature/Policies/` → shared, not by module
 
 ## Required Syntax

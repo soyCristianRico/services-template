@@ -19,12 +19,34 @@
 - To change a heading size, edit `app.css` (single source of truth). NEVER add
   per-heading `text-*!`/`font-*!` utilities.
 
+## NEVER write a raw `<h1>`–`<h6>` in a template
+
+Always `<flux:heading level="…">`. The temptation shows up with **region labels**
+— "Filtros", "Tabla de contenidos", the footer column titles: you want the
+semantic `h2` without the 48px section scale, so you hand-roll `<h2 class="text-sm
+font-semibold">`. That takes the heading out of the system and leaves it behind on
+the next scale change.
+
+The right way is a named variant: `<flux:heading level="2" class="heading-label">`,
+with the size in `app.css` next to the rest. Same pattern for any other role that
+needs its own size — `.heading-compact` (H2 inside a panel), `.heading-subsection`,
+`.heading-mini`.
+
+**The one legitimate exception** is markup that arrives inside a record's stored
+HTML (`{!! $page->body !!}`, a blog body). That is *data*, not template, so it
+cannot be a Blade component: it is styled through the site's prose class (`.prose-cierzo` in cierzo-formacion). If a stored body
+turns out to contain cards or stat tiles rather than prose, the fix is to model
+those sections properly in Blade — not to keep bending the prose rules, because one
+size cannot serve a 40px figure and a 20px card title at once.
+
 ## Admin type scale
 
 - The admin reads at Flux's own scale — inputs, tables and badges are built around
   it. Do NOT push single components off it with unlayered `font-size` rules on
   the `data-flux-*` hooks: they beat every Tailwind utility, so a deliberate
   `text-xs` label silently ends up at body size.
+- If the whole admin ever has to read larger, change the root font size once (`html`), so text,
+  controls, padding and icons grow together.
 - Headings: `<flux:heading size="xl">` for a page title (see `x-admin.page-header`),
   `size="lg"` for a form section. No per-heading `text-*` utilities.
 - Screen layout criteria (lists, forms, widths, save bar) live in `ui.md`.
@@ -41,4 +63,4 @@
 - **Card padding steps down on a phone** (`p-6 sm:p-8`): 32 px on each side of a card inside a
   24 px page gutter leaves too little room for a two-word label.
 - **Check every public page at 390 px** before calling a public change done, comparing
-  `scrollWidth` with `clientWidth` (how in Orca: `apps/ui.md`, «Móvil»).
+  `scrollWidth` with `clientWidth` (how in Orca: `ui.md`, «Móvil»).

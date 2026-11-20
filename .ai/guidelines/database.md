@@ -64,9 +64,11 @@ has to be a complete env file, `APP_KEY` included, or every test dies with
 holds no real credentials and can live in git.
 
 The point is coverage, not tidiness: the suite has to run on the same engine
-family as production or it cannot catch any of the limits above. `new-site.sh`
-creates both databases and writes both env files, so a new site starts out this
-way.
+family as production or it cannot catch any of the limits above. In the webs,
+`new-site.sh` creates both databases and writes both env files, so a new site
+starts out this way. app-template starts on in-memory SQLite so a bare clone
+runs; point `.env.testing` at a `_test` MySQL database as soon as the app has
+its own.
 
 ## A cascade deletes rows, not files
 
@@ -87,8 +89,8 @@ backstop for anything that reaches the table another way.
 ```php
 protected static function booted(): void
 {
-    static::deleting(function (Category $category): void {
-        $category->services->each->delete();
+    static::deleting(function (Project $project): void {
+        $project->documents->each->delete();
     });
 }
 ```
@@ -112,6 +114,14 @@ gone, not just the row.
 - Verify by running the migration, rolling it back and running it again. The
   rollback is where a missing `down()` or a forgotten index shows up, and the
   re-run is where a non-re-runnable migration shows up.
+
+## Seeders never use Faker
+
+Seeders also run on servers — the demo of an app, the starting data of a site —
+where `composer install --no-dev` leaves Faker out. A seeder must not call `fake()`, `fake()->…` or any factory (a factory's
+`definition()` runs Faker even when every attribute is overridden). Write the demo
+data by hand — realistic, explicit values — and create the rows with the model
+(`forceCreate` for guarded columns such as `role`). Factories stay for tests only.
 
 ## What goes inside a transaction
 

@@ -23,7 +23,7 @@
 
 ## File Naming
 - `⚡` prefix indicates Livewire component (SFC or MFC)
-- `pages::admin.products.edit` → `resources/views/pages/admin/products/⚡edit.blade.php`
+- `pages::users.edit` → `resources/views/pages/users/⚡edit.blade.php`
 
 ## Full-Page Routes
 ```php
@@ -45,16 +45,6 @@ Route::livewire('/posts/{post}/edit', 'pages::post.edit')
     ->can('update', 'post');
 ```
 - The route parameter name (e.g., `'post'`) must match the model variable in `->can()`
-
-## `wire:navigate` only behind the login
-- **The public site never uses `wire:navigate`**: no links, and no `navigate: true` in a
-  redirect (thank-you pages included). Every public page is a normal page load.
-- Use it in the admin and other logged-in areas, where it makes the app feel faster.
-- Why: with `wire:navigate` only the `<body>` changes, so whatever starts once per page
-  load stops on the second page. Third-party embeds go blank (rukops, 13/11/2026: the
-  TidyCal calendar on `/contacto` stayed empty when you came back to it), and GTM tags fired on
-  "All pages" (Meta, LinkedIn, a conversion on the thank-you page) count only the first page.
-  The speed gain does not make up for that on a marketing site.
 
 ## Deferred Loading (Skeleton Pattern)
 Use `wire:init` + `$loaded` flag to show skeletons while heavy data loads. This makes `wire:navigate` transitions feel instant.
@@ -127,13 +117,13 @@ public array $interestOptions = [];
 - Test it: `->set('redirectTo', 'https://example.com')` throws `CannotUpdateLockedPropertyException`. `ruklab/toolkit` does not email that exception, so a `wire:model` on a locked property only fails in the browser: cover the form with a test that sets each bound field.
 
 ## Form Classes
-- Location: `app/Livewire/Forms/{Module}/` → e.g., `app/Livewire/Forms/Catalog/ProductForm.php`
+- Location: `app/Livewire/Forms/{Module}/` → e.g., `app/Livewire/Forms/Users/UserForm.php`
 - Form handles: validation (`rules()`, `messages()` or `#[Validate]` attrs), form state (public properties), save methods (`save()`, `autoSave*()`)
 - Component handles: authorization (`$this->authorize()`), UI state (modals), toasts/notifications
 - Template binding: `wire:model="form.title"`
 
 ## Services
-- Location: `app/Services/{Module}/` → e.g., `app/Services/Catalog/ProductService.php`, `app/Services/Lead/LeadService.php`, `app/Services/Seo/SeoService.php`
+- Location: `app/Services/{Module}/` → e.g., `app/Services/Users/UserService.php`
 - Use Form for: simple CRUD, field updates, validation
 - Use Service for: multi-model operations, notifications, events, transactions, workflow transitions
 - Pattern: Form validates and delegates to Service for complex logic
@@ -215,9 +205,11 @@ has to be a complete env file, `APP_KEY` included, or every test dies with
 holds no real credentials and can live in git.
 
 The point is coverage, not tidiness: the suite has to run on the same engine
-family as production or it cannot catch any of the limits above. `new-site.sh`
-creates both databases and writes both env files, so a new site starts out this
-way.
+family as production or it cannot catch any of the limits above. In the webs,
+`new-site.sh` creates both databases and writes both env files, so a new site
+starts out this way. app-template starts on in-memory SQLite so a bare clone
+runs; point `.env.testing` at a `_test` MySQL database as soon as the app has
+its own.
 
 ## A cascade deletes rows, not files
 
@@ -238,8 +230,8 @@ backstop for anything that reaches the table another way.
 ```php
 protected static function booted(): void
 {
-    static::deleting(function (Category $category): void {
-        $category->services->each->delete();
+    static::deleting(function (Project $project): void {
+        $project->documents->each->delete();
     });
 }
 ```
@@ -263,6 +255,14 @@ gone, not just the row.
 - Verify by running the migration, rolling it back and running it again. The
   rollback is where a missing `down()` or a forgotten index shows up, and the
   re-run is where a non-re-runnable migration shows up.
+
+## Seeders never use Faker
+
+Seeders also run on servers — the demo of an app, the starting data of a site —
+where `composer install --no-dev` leaves Faker out. A seeder must not call `fake()`, `fake()->…` or any factory (a factory's
+`definition()` runs Faker even when every attribute is overridden). Write the demo
+data by hand — realistic, explicit values — and create the rows with the model
+(`forceCreate` for guarded columns such as `role`). Factories stay for tests only.
 
 ## What goes inside a transaction
 
@@ -315,7 +315,7 @@ record survives when the outside service throws.
 
 # Git
 
-- Commit only when the user explicitly asks (see permissions).
+- Commit only when the user explicitly asks.
 - Commit to the current branch (usually `main`). Do NOT create a new branch for
   commits unless the user explicitly requests it.
 
@@ -354,12 +354,34 @@ record survives when the outside service throws.
 - To change a heading size, edit `app.css` (single source of truth). NEVER add
   per-heading `text-*!`/`font-*!` utilities.
 
+## NEVER write a raw `<h1>`–`<h6>` in a template
+
+Always `<flux:heading level="…">`. The temptation shows up with **region labels**
+— "Filtros", "Tabla de contenidos", the footer column titles: you want the
+semantic `h2` without the 48px section scale, so you hand-roll `<h2 class="text-sm
+font-semibold">`. That takes the heading out of the system and leaves it behind on
+the next scale change.
+
+The right way is a named variant: `<flux:heading level="2" class="heading-label">`,
+with the size in `app.css` next to the rest. Same pattern for any other role that
+needs its own size — `.heading-compact` (H2 inside a panel), `.heading-subsection`,
+`.heading-mini`.
+
+**The one legitimate exception** is markup that arrives inside a record's stored
+HTML (`{!! $page->body !!}`, a blog body). That is *data*, not template, so it
+cannot be a Blade component: it is styled through the site's prose class (`.prose-cierzo` in cierzo-formacion). If a stored body
+turns out to contain cards or stat tiles rather than prose, the fix is to model
+those sections properly in Blade — not to keep bending the prose rules, because one
+size cannot serve a 40px figure and a 20px card title at once.
+
 ## Admin type scale
 
 - The admin reads at Flux's own scale — inputs, tables and badges are built around
   it. Do NOT push single components off it with unlayered `font-size` rules on
   the `data-flux-*` hooks: they beat every Tailwind utility, so a deliberate
   `text-xs` label silently ends up at body size.
+- If the whole admin ever has to read larger, change the root font size once (`html`), so text,
+  controls, padding and icons grow together.
 - Headings: `<flux:heading size="xl">` for a page title (see `x-admin.page-header`),
   `size="lg"` for a form section. No per-heading `text-*` utilities.
 - Screen layout criteria (lists, forms, widths, save bar) live in `ui.md`.
@@ -376,7 +398,7 @@ record survives when the outside service throws.
 - **Card padding steps down on a phone** (`p-6 sm:p-8`): 32 px on each side of a card inside a
   24 px page gutter leaves too little room for a two-word label.
 - **Check every public page at 390 px** before calling a public change done, comparing
-  `scrollWidth` with `clientWidth` (how in Orca: `apps/ui.md`, «Móvil»).
+  `scrollWidth` with `clientWidth` (how in Orca: `ui.md`, «Móvil»).
 
 === .ai/refactoring rules ===
 
@@ -501,20 +523,73 @@ Un fallo aquí no avisa: quien no puede enviar se va, y solo se nota porque no l
 ## Visibility
 - Use `protected` instead of `private` for methods and properties
 
+=== .ai/ruklab-connector rules ===
+
+# Ruk Lab connector
+
+A site exposes its content to Ruk Lab in two independent ways:
+
+- Its own native MCP server (`app/Mcp/Servers/` — `ServicesServer`, `RentalServer`,
+  `DirectoryServer`…, tools under `app/Mcp/Tools/{Module}/`), reached at `/mcp/{name}`
+  (see `routes/ai.php`) with Sanctum/Passport auth.
+- The `ruklab/connector` package (`config/ruklab.php`), reached at `/ruklab/v1` with a
+  bearer token, consumed by Ruk Lab's own CRM through `ProjectCmsIntegration` and its site
+  tools (list-site-content, get-site-content, etc.).
+
+They do not sync with each other. A content type or field registered on one does not
+automatically appear on the other — this is how `noticias` in cierzo-formacion shipped with
+full native MCP tools while staying invisible to Ruk Lab's site tools, since nobody had added
+it to `config/ruklab.php`.
+
+## When adding or changing a content type or field
+
+Check both, and update whichever apply:
+
+1. **Native tools** (`app/Mcp/Tools/{Module}/`, registered in the site's server) — for this
+   site's own assistant-facing operations.
+2. **`config/ruklab.php`** (`ContentType::make(...)`, extra fields via `extra: [...]`) — for
+   Ruk Lab's CRM to read/list/edit it. A field outside `ContentType::KNOWN_FIELDS` (title,
+   content, excerpt, slug, meta_title, meta_description, author, published_at) needs an
+   `ExtraField` entry under `extra`, not `fields`.
+
+After touching `config/ruklab.php`, run `tests/Feature/Config/RuklabConnectorTest.php` — it
+asserts every registered type maps to real, fillable, existing columns.
+
+=== .ai/web-publica rules ===
+
+# Public site
+
+What only applies to a site with public pages. The admin follows `ui.md`.
+
+## `wire:navigate` only behind the login
+- **The public site never uses `wire:navigate`**: no links, and no `navigate: true` in a
+  redirect (thank-you pages included). Every public page is a normal page load.
+- Use it in the admin and other logged-in areas, where it makes the app feel faster.
+- Why: with `wire:navigate` only the `<body>` changes, so whatever starts once per page
+  load stops on the second page. Third-party embeds go blank (rukops, 13/11/2026: the
+  TidyCal calendar on `/contacto` stayed empty when you came back to it), and GTM tags fired on
+  "All pages" (Meta, LinkedIn, a conversion on the thank-you page) count only the first page.
+  The speed gain does not make up for that on a marketing site.
+
 === .ai/ui rules ===
 
 # UI criteria
 
-Decisiones ya tomadas en pantallas reales, traídas de app-template. Valen para el admin
-(`/admin`, `layouts.admin`); la web pública sigue `styling.md`. `/app-build-screen` las aplica al construir y
-`/app-review-screen` las
-contrasta al repasar. Los componentes que las implementan viven en
-`resources/views/components/admin/`: úsalos, no los reescribas.
+Decisiones ya tomadas en pantallas reales. Valen para toda pantalla de gestión: una app entera, o
+el admin de una web (`/admin`, `layouts.admin`), que muchas veces acaba siendo una app más (alumnos,
+cobros, matrículas en cierzo-formacion). La web pública sigue `styling.md`.
+`/app-build-screen` las aplica al construir y `/app-review-screen` las contrasta al repasar.
+
+Los componentes que las implementan se nombran aquí sin prefijo. Viven en
+`resources/views/components/app/` en una app (`x-app.search-input`) y en
+`resources/views/components/admin/` en una web (`x-admin.search-input`): úsalos, no los reescribas.
+Si al proyecto le falta uno (`row-button`, `view-tab`), cópialo de la plantilla que lo tenga
+(app-template o cierzo-formacion) a su carpeta, para que todas las listas cambien a la vez.
 
 ### Listados
 
-- **Filtros:** solo el buscador (`x-admin.search-input`) a la vista. Todo lo demás, el
-  estado incluido (salvo la vista principal, abajo), va dentro del panel «Filtros» con contador (`x-admin.filter-bar`). Los
+- **Filtros:** solo el buscador (`search-input`) a la vista. Todo lo demás, el
+  estado incluido (salvo la vista principal, abajo), va dentro del panel «Filtros» con contador (`filter-bar`). Los
   filtros activos son chips con su ×, y «Limpiar todo» al final.
 - **Vista principal por estado:** cuando un estado es la forma en que el equipo mira el
   listado (alumnos en curso, pendientes de pago o antiguos), va a la vista como selector
@@ -523,6 +598,8 @@ contrasta al repasar. Los componentes que las implementan viven en
   Una sola por listado; el resto de filtros, otros estados incluidos, siguen en «Filtros».
   Escondido en el panel, un estado por defecto oculta resultados sin avisar: quien busca a
   alguien dado de baja ve «0» y cree que no existe. El recuento le dice dónde está.
+  Cada opción es un `view-tab`, que pone el número aparte y en gris, sin
+  paréntesis: con «En curso (4)» el número pesa lo mismo que la etiqueta.
 - **Buscador de personas:** un único scope en el modelo (`matching`) que usan todos los
   listados (y las tools de MCP, si las hay). Parte el texto en palabras y exige que cada una aparezca en el nombre,
   los apellidos, el DNI, el email o el teléfono, en cualquier orden. Nunca el texto entero
@@ -537,8 +614,24 @@ contrasta al repasar. Los componentes que las implementan viven en
   compartir o recargar la vista.
 - **Filas de una sola línea:** el nombre truncado y los datos secundarios en su propia
   columna.
-- **Entrar a la ficha:** clic en el nombre del registro (`x-admin.record-link`). Sin botones «Editar» ni
+- **Entrar a la ficha:** clic en el nombre del registro (`record-link` en la primera columna). Sin botones «Editar» ni
   «Ficha» por fila, y sin pantalla «ver» aparte de la de editar.
+- **Acciones de fila a la derecha** (archivar, borrar, los tres puntos): solo aparecen al
+  pasar el ratón por la fila, con el foco del teclado o mientras su menú está abierto. En
+  reposo la fila enseña sus datos y nada más; en el móvil, sin ratón, se ven siempre. Todas
+  pasan por `row-button` (`icon` y `label`, que es su tooltip), en una fila con `group`,
+  también como botón de un `flux:dropdown`. No se escribe otro.
+- **Los tres puntos, siempre verticales** (`ellipsis-vertical`), en la fila y en la cabecera de
+  la ficha. Mezclar vertical y horizontal en la misma app hace pensar que son menús distintos.
+  Visto en insolen, 18/11/2026: la ficha los tenía en vertical y la lista de documentos en
+  horizontal.
+- **Listas que configura el equipo** (niveles, áreas, puestos, centros...): se archivan, no se
+  borran. Una sola acción, Archivar, que se puede deshacer; lo archivado deja de salir en los
+  desplegables, quien ya lo tenía lo conserva, y la lista lo enseña plegado al final bajo
+  «Archivados (n)» con su Recuperar. Ordenar es arrastrar la fila, no flechas.
+- **Una pantalla de configurar no filtra:** consultar «qué hay en este centro» es un filtro del
+  listado que corresponde, en su panel «Filtros». Si la pantalla de ajustes filtra, deja de
+  poder ordenarse y cambia de modo sin avisar.
 - **Alertas derivadas, no estados:** «vencida», «sin plaza»... se calculan desde las
   fechas y el estado que ya existen. Se guarda un estado solo si es una acción del
   equipo.
@@ -549,7 +642,7 @@ contrasta al repasar. Los componentes que las implementan viven en
   el selector de vista. Si sale una tercera, algo está fuera de su sitio.
 - **Las acciones de la cabecera del listado:** la principal («Nuevo recibo») siempre a la vista, como
   botón. Si solo hay una acción secundaria, también a la vista; con dos o más (exportar, un ajuste
-  como el plazo de impago…), todas al menú de tres puntos (`x-admin.record-menu`). Cifras y desgloses
+  como el plazo de impago…), todas al menú de tres puntos (`record-menu`). Cifras y desgloses
   no van en ese menú: son información, no acciones, y escondidos no se leen. Van en una vista del
   listado o al pie de la tabla. Caso: Cobros de cierzo-formacion, 18/11/2026, con «Exportar a Excel» y
   «Plazo de impago» al lado del título.
@@ -570,6 +663,22 @@ contrasta al repasar. Los componentes que las implementan viven en
 - Caso: Cobros de cierzo-formacion, 16/11/2026. Encima de la tabla había cinco franjas (vistas,
   mes con cuatro botones, aviso de meses anteriores, «Seleccionar las 2 cuotas…») y quedaron dos.
 
+### Tablas de cifras
+
+Resúmenes con importes o recuentos por mes, canal o grupo (un dashboard, un informe).
+
+- **Cada columna responde una pregunta distinta.** Nada de una columna que es la suma de
+  otras dos que ya están (facturado = cobrado + pendiente): repite el dato y obliga a
+  leer tres números para entender uno.
+- **Cabeceras en palabras del equipo**, no de contable: «Cuotas por cobrar», no
+  «Pendiente»; «Temarios vendidos», no «Temarios».
+- **Ni barras ni gráficos sin su cifra al lado.** Una barra suelta no dice cuánto es; en
+  una tabla, lo que se lee son números.
+- **Color solo en lo que hay que perseguir** (ámbar en lo que falta por cobrar de un mes
+  ya pasado). Si todo tiene color, nada destaca.
+- **Una fila distinta lleva una etiqueta** (`<flux:badge size="sm" color="zinc">Previsión</flux:badge>`),
+  no un texto pegado con «·». Lo evidente (el mes en curso) no lleva nada: basta la negrita.
+
 ### Formularios y fichas
 
 - **Crear:** una sola página, con secciones en orden y título de sección. Sin pasos ni
@@ -582,7 +691,7 @@ contrasta al repasar. Los componentes que las implementan viven en
   general.
 - **Campos opcionales:** `<flux:label badge="Opcional">`. Lo que no lleva etiqueta se
   lee como obligatorio.
-- **Tooltips** (`x-admin.info-tooltip`) al lado de la etiqueta, nunca dentro: dentro, el
+- **Tooltips** (`info-tooltip`) al lado de la etiqueta, nunca dentro: dentro, el
   clic en el icono activa el campo.
 - **Interruptores y botones «añadir»** debajo de su etiqueta, en su propia línea.
 - **Estados excluyentes:** un único selector, nunca dos interruptores. El formulario
@@ -594,16 +703,17 @@ contrasta al repasar. Los componentes que las implementan viven en
   nativo; `searchable` si es una lista de personas o puestos, `clearable` si el valor
   es opcional (en vez de una opción vacía). La fecha usa el calendario de Flux en español
   (abajo, «Selectores y fechas»).
-- **Guardar y Cancelar:** barra fija abajo, con fondo sólido igual al de la página
-  (`bg-background`), siempre visible.
+- **Guardar y Cancelar:** barra `sticky bottom-0` a todo el ancho, con borde superior y fondo
+  sólido igual al de la página (`bg-background` en las apps; `bg-zinc-50 dark:bg-zinc-900` en el
+  admin de las webs), siempre visible.
 - **Anchos:** listados a ancho completo, con el buscador de ancho fijo (en el móvil, a toda la fila). Fichas
   estrechas y centradas: `max-w-3xl` con pestañas, `max-w-2xl` en un formulario corto.
   La barra de Guardar/Cancelar a todo el ancho y la página con `pb-28` para que no tape
   el último campo.
 - **Separadores:** ninguno. Espacio entre secciones (`space-y-10`) y un título pequeño
   dentro de cada una.
-- **Cabecera:** `x-admin.page-header` con `breadcrumbs`; las acciones secundarias, en el
-  menú de tres puntos (`x-admin.record-menu`).
+- **Cabecera:** `page-header` con `breadcrumbs`; las acciones secundarias, en el
+  menú de tres puntos (`record-menu`).
 - **Confirmaciones** con toast (`Flux::toast(text:, variant: 'success')`). Si el
   guardado redirige, el mensaje se deja en sesión (`status`) y el toast sale en
   `mount()`.
@@ -630,39 +740,56 @@ contrasta al repasar. Los componentes que las implementan viven en
   `tests/Unit/NativeDateFieldsTest.php` lo vigila (cópialo de app-template): falla con un campo así
   en una vista nueva, y su lista de vistas antiguas solo encoge. Al tocar una de esas vistas, pasa
   sus fechas al calendario y quítala de la lista.
+- Un mes (el de unas nóminas, un cierre) se elige en un `<flux:select variant="listbox">` con los
+  meses escritos en español («Octubre 2026»), no con `type="month"`: el campo nativo del mes habla el
+  idioma del navegador y en uno en inglés sale «October 2026». Visto en gestiona-tu-restaurante,
+  16/11/2026.
 
 ### Móvil
 
-El admin también se usa desde el móvil. Mismos criterios que `apps/ui.md`, con los componentes de
-aquí. Visto en cierzo-formacion, 19/11/2026: 73 pantallas con el margen doble y la página entera
-desplazándose de lado en los listados con vistas.
+El admin también se usa desde el móvil.
 
 - **El bloque del usuario (avatar, nombre y su menú con «Perfil» y «Cerrar sesión») va abajo de la
-  barra lateral también en el móvil.** La cabecera del móvil lleva solo la hamburguesa: nada de un
-  «Salir» suelto en ella.
-- **En una fila estrecha, lo secundario baja debajo del título** (`flex-col` y `sm:flex-row`).
-- **La cabecera de la pantalla: título arriba y botones debajo** cuando no caben a su lado.
-  `x-admin.page-header` lo hace solo (`flex-wrap`, título con `min-w-48 flex-1`); una cabecera de
-  listado escrita a mano lleva `flex flex-wrap justify-between gap-4`. Un menú de tres puntos solo
-  cabe y se queda a la derecha.
-- **El buscador ocupa la fila en el móvil** (`w-full sm:w-72` en `x-admin.search-input`).
-- **Un solo margen lateral en el móvil.** `flux:main` ya pone el suyo (`p-6 lg:p-8`); la raíz de
-  cada pantalla lleva `lg:p-8`, no `p-8`. La barra `sticky` de Guardar, que sangra hasta el borde,
-  lleva `-mx-6 px-6 lg:-mx-8 lg:px-8`: con `-mx-8` a secas sobresale 8 px.
+  barra lateral también en el móvil**, igual que en el escritorio. Nada de esconderlo con
+  `max-lg:hidden` ni de cambiarlo por un «Salir» suelto en la cabecera: sin él, en el móvil no hay
+  forma de llegar a perfil (cambiar la contraseña, conectar un asistente). La cabecera del móvil
+  lleva solo la hamburguesa. Visto en gestiona-tu-restaurante, 19/11/2026, como los demás de esta sección.
+- **En una fila estrecha, lo secundario baja debajo del título.** Una etiqueta (quién se encarga,
+  un estado) a la derecha de un título largo lo estruja a una palabra por línea: en el móvil va
+  debajo (`flex-col` y `sm:flex-row`), y en el escritorio vuelve a su sitio.
+- **La cabecera de la pantalla: título arriba y botones debajo** cuando no caben a su lado
+  (`page-header` lo hace solo, con `flex-wrap` y el título con `min-w-48 flex-1`); una cabecera de
+  listado escrita a mano lleva `flex flex-wrap justify-between gap-4`. Un menú de tres puntos solo cabe y se queda a
+  la derecha. Al lado, los botones tapaban el título («O… Insertar en tu web») y salían de la pantalla.
+- **El buscador ocupa la fila en el móvil** (`w-full sm:w-72` en `search-input`); con su ancho
+  fijo se cortaba el texto («Buscar p»).
+- **Un solo margen lateral en el móvil.** `flux:main` ya pone el suyo; la raíz de cada pantalla
+  lleva `lg:p-8`, no `p-8`, o en el móvil se suman y quedan 56 px a cada lado. Con barra fija de
+  Guardar: `pb-28 lg:p-8 lg:pb-28`. La barra `sticky`, que sangra hasta el borde, lleva
+  `-mx-6 px-6 lg:-mx-8 lg:px-8`: con `-mx-8` a secas sobresale 8 px y la página entera se desplaza
+  de lado. Visto en cierzo-formacion, 19/11/2026: 73 pantallas con el margen doble.
 - **Las pestañas segmentadas (`flux:tabs variant="segmented"`) se deslizan dentro de su caja:**
-  `class="max-w-full overflow-x-auto [scrollbar-width:none]"`, y un `<fieldset>` que las contenga
-  lleva `min-w-0`.
-- **`tests/Unit/AdminMobileLayoutTest.php` lo vigila** (cópialo de cierzo-formacion): falla con un
-  `p-8` o un `-mx-8` en una vista del admin, o con unas pestañas segmentadas sin `overflow-x-auto`.
-- **Se revisa a 390 px de ancho**, con cada rol. Cómo hacerlo en Orca, en `apps/ui.md` («Móvil»).
+  `class="max-w-full overflow-x-auto [scrollbar-width:none]"`. Sin eso, las vistas de un listado o
+  las pestañas de una ficha no caben en 390 px y empujan la página entera de lado. Dentro de un
+  `<fieldset>`, este lleva `min-w-0`: por defecto no encoge por debajo de su contenido. Visto en
+  cierzo-formacion, 19/11/2026.
+- **`tests/Unit/MobileLayoutTest.php` lo vigila** (en las webs, `AdminMobileLayoutTest.php`; cópialo
+  de app-template o de cierzo-formacion): falla con un `p-8` o un `-mx-8` en una vista de gestión, o
+  con unas pestañas segmentadas sin `overflow-x-auto`.
+- **Se revisa a 390 px de ancho**, con cada rol, no solo con el escritorio. Orca no cambia el ancho
+  de la ventana (`viewport --width` y `set device` devuelven éxito y la página sigue a ancho de
+  escritorio): se abre una página de la app o del admin, se cambia su `body` por un `<iframe>` de 390 px con la
+  pantalla a revisar (mismo origen, así lleva la sesión) y se compara `scrollWidth` con
+  `clientWidth` dentro del iframe. Si el primero es mayor, la página se desplaza de lado: busca el
+  elemento cuyo borde derecho pasa del ancho y que no está dentro de una caja con scroll propio.
 
 === .ai/testing rules ===
 
 # Testing
 
 ## Folder Structure
-Pattern: `tests/Feature/{ClassType}/{Module}/` (type first, then module — Catalog, Blog, Lead, Seo, etc.)
-- `tests/Feature/Commands/Catalog/`, `tests/Feature/Jobs/Lead/`, etc.
+Pattern: `tests/Feature/{ClassType}/{Module}/` (type first, then module — Users, Billing, etc.)
+- `tests/Feature/Commands/App/`, `tests/Feature/Jobs/Billing/`, etc.
 - `tests/Feature/Models/`, `tests/Feature/Policies/` → shared, not by module
 
 ## Required Syntax
@@ -871,7 +998,6 @@ fees list of cierzo-formacion). Show the bulk actions with CSS instead:
 # Permissions
 
 ## NEVER without explicit user permission
-- `git commit`
 - `migrate:fresh`, `migrate:rollback`, `db:wipe`
 - Delete files
 - `composer update/require`, `npm update/install`
