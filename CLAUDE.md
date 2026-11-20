@@ -466,6 +466,11 @@ Trampas que ya han costado tiempo. Antes de depurar algo raro, mira aquí.
   ese botón, o pasa el valor por `data-*`. Visto en gestiona-tu-restaurante, 14/11/2026.
 - **Probar la pantalla en el navegador**, no solo con tests: un test que comprueba el estado del servidor no
   demuestra que un botón, un copiar o un Alpine funcionen. Un fallo de atributo como el de arriba pasa los tests.
+- **Probar con otra cuenta en el navegador del dueño: en `localhost`, no en `127.0.0.1`.** El navegador no
+  separa las cookies por puerto, y la de «Recordarme» de Laravel (`remember_web_…`) se llama igual en todas las
+  apps: cerrar sesión en `127.0.0.1:8151` la borra para todas las apps que el dueño tenga abiertas en
+  `127.0.0.1`, y le echa de ellas. `localhost` es otro sitio para el navegador. Visto en gestiona-tu-restaurante,
+  20/11/2026: probando con la cuenta de Selección, Cristian perdió la sesión de insolen (`127.0.0.1:8010`).
 - **Los componentes Livewire probados directamente se saltan el `->can()` de la ruta.** Para comprobar que un
   miembro no puede, llama a la acción (`->call('hacer')->assertForbidden()`) o pide la ruta con `get()`.
 

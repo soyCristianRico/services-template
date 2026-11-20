@@ -8,7 +8,6 @@ d0da2bcc44b2 refactoring.md
 5628f9c4f590 guias-comunes.md
 d4a38f5346dd mcp.md
 d6ed859e22f1 formatting.md
-6ed79e24d219 gotchas.md
 0367f810cf91 database.md
 2b420bf5f0f1 git.md
 3dbbc50ab513 livewire.md
@@ -18,3 +17,4 @@ d9c960e8e9c3 permissions.md
 10a279bd654b testing.md
 809c43e88a1a ui.md
 d96508523025 web-publica.md
+8e6f56e3346f gotchas.md
