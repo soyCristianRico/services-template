@@ -84,5 +84,17 @@
     "Underline": "Subrayado",
     "Undo": "Deshacer",
     "Unlink": "Quitar enlace",
-    "Year": "Año"
+    "Year": "Año",
+    "Change country": "Cambiar país",
+    "Choose page to display": "Elige la página que quieres ver",
+    "Choose slide to display": "Elige la diapositiva que quieres ver",
+    "Clear date and time": "Borrar fecha y hora",
+    "End must be after start": "El final tiene que ser posterior al inicio",
+    "Items": "Elementos",
+    "Next slide": "Diapositiva siguiente",
+    "Previous slide": "Diapositiva anterior",
+    "Select a date and time": "Elige una fecha y hora",
+    "Select a date and time range": "Elige un intervalo de fechas y horas",
+    "Time": "Hora",
+    "Today": "Hoy"
 }
