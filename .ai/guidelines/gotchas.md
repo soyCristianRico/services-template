@@ -88,3 +88,17 @@ Un fallo aquí no avisa: quien no puede enviar se va, y solo se nota porque no l
   pantalla nueva no sale aunque el código esté desplegado. El script de despliegue recarga PHP-FPM al final:
   `( flock -w 10 9 || exit 1; sudo -S service $FORGE_PHP_FPM reload ) 9>/tmp/fpmlock`. Visto en la demo de
   gestiona-tu-restaurante, 14/11/2026.
+- **Lo que la app necesita del servidor y no instala el deploy:** el deploy instala composer y npm, pero no los
+  paquetes del sistema. Chrome (Browsershot y puppeteer, para PDFs, portadas o capturas) necesita librerías del
+  sistema como nss, atk y gbm. Lo mismo pasa con cualquier binario que la app llame (ffmpeg, imagick, poppler…).
+  Los tests no lo detectan, porque simulan Browsershot o corren en tu máquina, que sí las tiene. La funcionalidad
+  falla solo en producción y nadie se entera hasta que un usuario lo intenta.
+  - La primera vez que un proyecto usa algo así, se comprueba **en el servidor de producción** antes de dar la
+    tarea por terminada: se genera un PDF o una captura real desde el servidor (`php artisan tinker` con el
+    servicio de la app) y se mira que sale (un PDF empieza por `%PDF-`).
+  - Si Chrome no arranca con `error while loading shared libraries`, se ve qué falta con
+    `ldd /home/forge/.cache/puppeteer/chrome/*/chrome-linux64/chrome | grep 'not found'`, y se instala con la receta
+    de Forge «Instalar librerías de Chrome para puppeteer». Un servidor nuevo de Forge no las trae.
+  - Lo mismo al subir puppeteer de versión: el deploy descarga otro Chrome, y hay que repetir la comprobación.
+  - Visto en app.insolen.com, 22/11/2026: los PDF nunca habían funcionado en producción, porque a su servidor le
+    faltaban 11 librerías de Chrome, y los tests pasaban.
