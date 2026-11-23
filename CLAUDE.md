@@ -682,6 +682,26 @@ Si al proyecto le falta uno (`row-button`, `view-tab`), cópialo de la plantilla
 - Caso: Cobros de cierzo-formacion, 16/11/2026. Encima de la tabla había cinco franjas (vistas,
   mes con cuatro botones, aviso de meses anteriores, «Seleccionar las 2 cuotas…») y quedaron dos.
 
+### Resumen y fichas de consulta
+
+Lo que se lee, no lo que se rellena: el Resumen, un panel, y los bloques de una ficha que
+enseñan datos (el estado de un pedido, una reserva, de dónde vino un contacto).
+
+- **Cada bloque en su tarjeta** (`flux:card`) con `card-header`: icono de marca, título, una línea
+  de resumen y la acción del bloque a la derecha. Sin tarjeta, los bloques se leen como uno solo
+  sobre el mismo fondo; con tarjetas sin cabecera, como una pila de cajas iguales. El icono dice
+  qué bloque es antes de leer el título.
+- **El Resumen abre con una fila de cifras** (`stat`): cuántos hay de cada cosa pendiente, cada
+  una enlazada a su lista, en ámbar (`urgent`) lo que hay que perseguir. Debajo, cada lista en su
+  tarjeta, y las tendencias al final.
+- **Los listados no van en tarjeta:** la tabla ya es el bloque; los separan las pestañas y los
+  filtros.
+- Si al proyecto le faltan `card-header` o `stat`, cópialos de rental-template (o de insolen y
+  cierzo-formacion, de donde salen).
+- Caso: bricoteca, 23/11/2026. El Resumen y la ficha del pedido eran títulos y espacio sobre el
+  mismo gris y «no se diferenciaba un bloque de otro»; insolen (fichas), cierzo-formacion
+  (Resumen) y ruklab (paneles) ya lo hacían con tarjetas.
+
 ### Tablas de cifras
 
 Resúmenes con importes o recuentos por mes, canal o grupo (un dashboard, un informe).
@@ -729,8 +749,9 @@ Resúmenes con importes o recuentos por mes, canal o grupo (un dashboard, un inf
   estrechas y centradas: `max-w-3xl` con pestañas, `max-w-2xl` en un formulario corto.
   La barra de Guardar/Cancelar a todo el ancho y la página con `pb-28` para que no tape
   el último campo.
-- **Separadores:** ninguno. Espacio entre secciones (`space-y-10`) y un título pequeño
-  dentro de cada una.
+- **Separadores en un formulario:** ninguno. Espacio entre secciones (`space-y-10`) y un título
+  pequeño dentro de cada una. Lo que se lee y no se edita va en tarjeta (abajo, «Resumen y fichas
+  de consulta»).
 - **Cabecera:** `page-header` con `breadcrumbs`; las acciones secundarias, en el
   menú de tres puntos (`record-menu`).
 - **Confirmaciones** con toast (`Flux::toast(text:, variant: 'success')`). Si el
