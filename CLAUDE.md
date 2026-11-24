@@ -514,12 +514,18 @@ Un fallo aquí no avisa: quien no puede enviar se va, y solo se nota porque no l
 
 ## Despliegue
 
-- **OPcache de producción y despliegue sin caída:** si el servidor tiene OPcache optimizado (no comprueba si los
-  ficheros cambian) y `storage` es compartido entre versiones, PHP-FPM sigue sirviendo la versión vieja de lo que
-  Livewire compila en `storage/framework/views/livewire/`, porque la ruta no cambia de una versión a otra. La
-  pantalla nueva no sale aunque el código esté desplegado. El script de despliegue recarga PHP-FPM al final:
-  `( flock -w 10 9 || exit 1; sudo -S service $FORGE_PHP_FPM reload ) 9>/tmp/fpmlock`. Visto en la demo de
-  gestiona-tu-restaurante, 14/11/2026.
+- **Vistas compiladas y despliegue sin caída:** las vistas compiladas, también las que Livewire genera de los
+  componentes `⚡`, van dentro de cada release, en `bootstrap/cache/views`. Lo hace `ruklab/toolkit` mientras el
+  proyecto no fije otra ruta: no se vuelven a llevar al `storage` compartido. Allí la ruta no cambia de una
+  versión a otra, y pasaban dos cosas:
+  - La release nueva servía lo que había compilado la anterior. Con OPcache optimizado, PHP-FPM seguía dando la
+    pantalla vieja aunque el código estuviera desplegado (demo de gestiona-tu-restaurante, 14/11/2026).
+  - Borrarlas en el deploy dejaba sin su vista a las peticiones en curso: `File does not exist at path
+    …/views/livewire/views/…`, un minuto después de cada push (ruklab.app, GrowthFaro y MakerGuia, noviembre de
+    2026).
+
+  Por eso el script de deploy no lleva `view:clear` ni `rm -rf storage/framework/views/livewire`. Si el de un
+  proyecto todavía los lleva, se quitan con el push que actualiza el toolkit, nunca antes (paso 5 del SOP PIN010).
 - **Lo que la app necesita del servidor y no instala el deploy:** el deploy instala composer y npm, pero no los
   paquetes del sistema. Chrome (Browsershot y puppeteer, para PDFs, portadas o capturas) necesita librerías del
   sistema como nss, atk y gbm. Lo mismo pasa con cualquier binario que la app llame (ffmpeg, imagick, poppler…).
