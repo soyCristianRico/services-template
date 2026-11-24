@@ -5232,7 +5232,7 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/soyCristianRico/toolkit",
-                "reference": "469a824a6ea5c00da5b316e9d34d1e4c78fce9e1"
+                "reference": "0b53939d7f1cfd4fb75d4d35045697739b385dc7"
             },
             "require": {
                 "illuminate/console": "^11.0|^12.0|^13.0",
@@ -5271,7 +5271,8 @@
                         "Toolkit\\AgentMarkdown\\AgentMarkdownServiceProvider",
                         "Toolkit\\ExceptionMonitor\\ExceptionMonitorServiceProvider",
                         "Toolkit\\Backup\\BackupServiceProvider",
-                        "Toolkit\\Images\\ImagesServiceProvider"
+                        "Toolkit\\Images\\ImagesServiceProvider",
+                        "Toolkit\\CompiledViews\\CompiledViewsServiceProvider"
                     ]
                 }
             },
@@ -5316,7 +5317,7 @@
                 }
             ],
             "description": "Shared toolkit for Ruk Lab's custom-built websites: server monitoring & security, the connector to the Ruk Lab platform, and Markdown for AI agents (llms.txt + content negotiation).",
-            "time": "2026-11-11T10:12:29+00:00"
+            "time": "2026-11-24T11:49:15+00:00"
         },
         {
             "name": "spatie/db-dumper",
