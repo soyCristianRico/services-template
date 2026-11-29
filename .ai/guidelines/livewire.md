@@ -98,6 +98,7 @@ public array $interestOptions = [];
 - `#[Locked]` does not replace authorization: the action still checks access to whatever it touches.
 - Never keep a secret in a public property: the snapshot travels to the browser.
 - Test it: `->set('redirectTo', 'https://example.com')` throws `CannotUpdateLockedPropertyException`. `ruklab/toolkit` does not email that exception, so a `wire:model` on a locked property only fails in the browser: cover the form with a test that sets each bound field.
+- An enum property is the exception: Livewire casts the posted value with `::from()` before it checks `#[Locked]`, so the same test with an array throws a `TypeError` («… array given», from `EnumSynth`), not `CannotUpdateLockedPropertyException`. The property is still safe and `ruklab/toolkit` does not email it; a scanner causes it (nitsegur, 29/11/2026). Do not change the property for it.
 
 ## Form Classes
 - Location: `app/Livewire/Forms/{Module}/` → e.g., `app/Livewire/Forms/Users/UserForm.php`

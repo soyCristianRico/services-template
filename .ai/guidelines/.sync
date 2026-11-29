@@ -10,7 +10,6 @@ d4a38f5346dd mcp.md
 d6ed859e22f1 formatting.md
 0367f810cf91 database.md
 2b420bf5f0f1 git.md
-3dbbc50ab513 livewire.md
 d9c960e8e9c3 permissions.md
 48db96ac2b9f ruklab-connector.md
 36a0d985f728 styling.md
@@ -18,3 +17,4 @@ d9c960e8e9c3 permissions.md
 d96508523025 web-publica.md
 deda9fdbb5b2 ui.md
 01f65fe7c737 gotchas.md
+8ec85fe30b2e livewire.md
