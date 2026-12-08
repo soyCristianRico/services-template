@@ -265,6 +265,8 @@ Public views use **semantic tokens only**. No raw `text-zinc-*` / `border-gray-*
 
 <State once whether `.dark` is ever applied. In these templates it is not — so forbid new `dark:` variants in public views.>
 
+<Third-party widgets take that same theme explicitly, never `auto` (which follows the visitor's phone or OS and paints a black box on a light page): Cloudflare Turnstile `data-theme="light|dark"` (or `theme:` in `turnstile.render`), and the equivalent option of any map or embed.>
+
 ## 4. Typography
 
 ### Font family
