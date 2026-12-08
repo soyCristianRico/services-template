@@ -505,9 +505,9 @@ Un fallo aquí no avisa: quien no puede enviar se va, y solo se nota porque no l
 - **En local, Turnstile con las claves de prueba de Cloudflare** (`TURNSTILE_SITE_KEY=1x00000000000000000000AA`,
   `TURNSTILE_SECRET=1x0000000000000000000000000000000AA`, siempre pasan): sin claves el widget no sale y no
   se prueba nada.
-- **Turnstile siempre en claro** (`data-theme="light"` en el widget, o `theme: 'light'` en `turnstile.render`): por
-  defecto sigue el tema del sistema, y en un móvil en modo oscuro sale un recuadro negro que no casa con los
-  colores de la página. Visto en el login de ruklab, 08/12/2026.
+- **Turnstile con el tema de la página, nunca `auto`** (`data-theme="light"` o `"dark"` en el widget, `theme:` en
+  `turnstile.render`, según diga el DESIGN.md): por defecto sigue el modo del móvil, y en uno en modo oscuro sale un
+  recuadro negro en una página clara. Visto en el login de ruklab, 08/12/2026.
 - **El token de Turnstile vale una vez y caduca a los 300 s.** Se comprueba al final, cuando el resto del
   formulario ya es válido: comprobarlo antes lo gasta en un envío con un error y el siguiente intento falla
   siempre. Si Cloudflare lo rechaza, se reinicia el widget (`turnstile.reset`), y el widget renueva el token
