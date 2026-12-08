@@ -37,8 +37,8 @@ Si al proyecto le falta uno (`row-button`, `view-tab`), cópialo de la plantilla
   se recorre (`CASE` en SQL), no por letra.
 - **Orden y filtros en la URL** (`orden`, `sentido`, y cada filtro), para poder
   compartir o recargar la vista.
-- **Filas de una sola línea:** el nombre truncado y los datos secundarios en su propia
-  columna.
+- **Filas de una sola línea en el escritorio:** el nombre truncado y los datos secundarios en su
+  propia columna. En el móvil no (abajo, «Móvil»).
 - **Entrar a la ficha:** clic en el nombre del registro (`record-link` en la primera columna). Sin botones «Editar» ni
   «Ficha» por fila, y sin pantalla «ver» aparte de la de editar.
 - **Acciones de fila a la derecha** (archivar, borrar, los tres puntos): solo aparecen al
@@ -203,6 +203,15 @@ El admin también se usa desde el móvil.
 - **En una fila estrecha, lo secundario baja debajo del título.** Una etiqueta (quién se encarga,
   un estado) a la derecha de un título largo lo estruja a una palabra por línea: en el móvil va
   debajo (`flex-col` y `sm:flex-row`), y en el escritorio vuelve a su sitio.
+- **En el móvil, el título de una fila ocupa hasta dos líneas, no se trunca**
+  (`line-clamp-2 break-words sm:truncate`). Con `truncate`, en 390 px quedan unas 25 letras: «[Prueba]
+  Responder dudas d…» no dice qué hay que hacer. La segunda línea, la de los datos, va alineada con
+  el título (los iconos de la izquierda fuera de ella) y con texto: el proyecto, el estado o la fecha
+  se escriben, no se dejan en un icono o un favicon suelto. Lo que en el escritorio es una columna
+  baja a esa línea; nunca se esconde con `hidden sm:block`, que deja al móvil sin el dato. Un nombre
+  largo de esa línea encoge (`min-w-0` y `truncate`) para que los botones del final no se salgan de
+  la fila. Visto en ruklab, 08/12/2026: en las listas de acciones y tickets solo se leían tres palabras
+  del título, y el proyecto y el estado no salían.
 - **La cabecera de la pantalla: título arriba y botones debajo** cuando no caben a su lado
   (`page-header` lo hace solo, con `flex-wrap` y el título con `min-w-48 flex-1`); una cabecera de
   listado escrita a mano lleva `flex flex-wrap justify-between gap-4`. Un menú de tres puntos solo cabe y se queda a
