@@ -6,7 +6,6 @@ cd818d26fb92 javascript.md
 f8f0aa65bb11 php.md
 d0da2bcc44b2 refactoring.md
 5628f9c4f590 guias-comunes.md
-d4a38f5346dd mcp.md
 d6ed859e22f1 formatting.md
 0367f810cf91 database.md
 2b420bf5f0f1 git.md
@@ -18,3 +17,4 @@ d96508523025 web-publica.md
 deda9fdbb5b2 ui.md
 01f65fe7c737 gotchas.md
 8ec85fe30b2e livewire.md
+d57a38bccc53 mcp.md
