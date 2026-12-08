@@ -11,6 +11,6 @@
 
 @props(['href'])
 
-<a href="{{ $href }}" {{ $attributes->class('font-medium text-zinc-800 hover:underline') }}>
+<a href="{{ $href }}" data-record-link {{ $attributes->class('font-medium text-zinc-800 hover:underline') }}>
     {{ $slot }}
 </a>

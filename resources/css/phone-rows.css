@@ -1,0 +1,145 @@
+/*
+ * PHONE ROWS
+ *
+ * On a phone, a table of records reads as a list: the record's name on two
+ * lines at most, and the other columns below it as text split by «/». The rule
+ * of `.ai/guidelines/ui.md` (Móvil, «Una fila de listado en el móvil»), done
+ * once here instead of in every table.
+ *
+ * A table of records is one whose name links to its record:
+ * - a `record-link` (it carries `data-record-link`), in whichever column;
+ * - where there is none, a link in the first cell, or in the second after a
+ *   selection checkbox.
+ * A table of figures has no such link and keeps its columns.
+ * `data-phone-rows="off"` on a `flux:table` keeps it as a table anyway.
+ *
+ * Copied by hand to every project with management screens: change it in all of
+ * them at once. (No :has() inside a :has() anywhere: the browser drops the rule.)
+ */
+
+@media (width < 40rem) {
+    [data-flux-table]:not([data-phone-rows='off']):is(
+            :has([data-record-link]),
+            :has([data-flux-rows] [data-flux-cell]:nth-child(-n + 2) a[href])
+        ) {
+        display: block;
+        white-space: normal;
+
+        & > [data-flux-columns] {
+            display: none;
+        }
+
+        & > [data-flux-rows] {
+            display: block;
+        }
+
+        & [data-flux-row] {
+            position: relative;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            column-gap: 0.375rem;
+            row-gap: 0.375rem;
+            padding-block: 0.625rem;
+            border-top: 1px solid color-mix(in oklab, var(--color-zinc-800) 10%, transparent);
+        }
+
+        & [data-flux-row]:first-child {
+            border-top: 0;
+        }
+
+        /* Every cell: a short piece of text on the data line. */
+        & [data-flux-cell] {
+            display: block;
+            min-width: 0;
+            max-width: 100%;
+            padding: 0;
+            border: 0;
+            overflow: hidden;
+            font-size: 0.75rem;
+            line-height: 1rem;
+            text-align: start;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* A cell holding elements (badges, a link, an icon) lines them up. */
+        & [data-flux-cell]:has(> *) {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        & [data-flux-cell] > * {
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        /* A selection checkbox sits to the left of the name. */
+        & [data-flux-row]:has(> [data-flux-cell] [data-flux-checkbox]) {
+            padding-inline-start: 2rem;
+        }
+
+        & [data-flux-cell]:has([data-flux-checkbox]) {
+            position: absolute;
+            top: 0.75rem;
+            left: 0.25rem;
+            overflow: visible;
+        }
+
+        /* Row actions (the row buttons, the three dots) close the data line. */
+        & [data-flux-cell]:has([data-flux-button], [data-flux-dropdown]) {
+            margin-inline-start: auto;
+            overflow: visible;
+        }
+    }
+
+    /* The name: first, on a line of its own, two lines at most. */
+    [data-flux-table]:not([data-phone-rows='off']):has([data-record-link]) [data-flux-cell]:has([data-record-link]),
+    [data-flux-table]:not([data-phone-rows='off']):not(:has([data-record-link])):has(
+            [data-flux-rows] [data-flux-cell]:nth-child(-n + 2) a[href]
+        )
+        :is(
+            [data-flux-cell]:first-child:not(:has([data-flux-checkbox])),
+            [data-flux-cell]:first-child:has([data-flux-checkbox]) + [data-flux-cell]
+        ) {
+        order: -1;
+        flex-basis: 100%;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+        overflow-wrap: anywhere;
+        white-space: normal;
+
+        /* The name's own truncation would cut it to one line again. */
+        & a {
+            display: inline;
+            white-space: normal;
+        }
+    }
+
+    /* «/» between two pieces of data (not the name, the checkbox or the actions). */
+    [data-flux-table]:not([data-phone-rows='off']):has([data-record-link])
+        [data-flux-cell]:not(:has([data-record-link], [data-flux-checkbox], [data-flux-button], [data-flux-dropdown]))
+        ~ [data-flux-cell]:not(:has([data-record-link], [data-flux-checkbox], [data-flux-button], [data-flux-dropdown]))::before,
+    [data-flux-table]:not([data-phone-rows='off']):not(:has([data-record-link])):has(
+            [data-flux-rows] [data-flux-cell]:nth-child(-n + 2) a[href]
+        )
+        [data-flux-cell]:not(
+            :first-child,
+            [data-flux-cell]:first-child:has([data-flux-checkbox]) + *,
+            :has([data-flux-button], [data-flux-dropdown])
+        )
+        ~ [data-flux-cell]:not(
+            :first-child,
+            [data-flux-cell]:first-child:has([data-flux-checkbox]) + *,
+            :has([data-flux-button], [data-flux-dropdown])
+        )::before {
+        content: '/';
+        margin-inline-end: 0.375rem;
+        color: var(--color-zinc-300);
+    }
+}

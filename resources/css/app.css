@@ -1,6 +1,7 @@
 @import url('https://fonts.bunny.net/css?family=inter:400,500,600,700');
 @import 'tailwindcss';
 @import '../../vendor/livewire/flux/dist/flux.css';
+@import './phone-rows.css';
 
 /* Editor-authored HTML (blog bodies, landing copy) is echoed raw inside a
    `.prose` wrapper, so those wrappers need the typography plugin to style tags
