@@ -628,7 +628,8 @@ Los componentes que las implementan se nombran aquí sin prefijo. Viven en
 `resources/views/components/app/` en una app (`x-app.search-input`) y en
 `resources/views/components/admin/` en una web (`x-admin.search-input`): úsalos, no los reescribas.
 Si al proyecto le falta uno (`row-button`, `view-tab`), cópialo de la plantilla que lo tenga
-(app-template o cierzo-formacion) a su carpeta, para que todas las listas cambien a la vez.
+(app-template o cierzo-formacion; `list-row`, `row-project` y `row-person`, de ruklab) a su carpeta,
+para que todas las listas cambien a la vez.
 
 ### Listados
 
@@ -822,15 +823,34 @@ El admin también se usa desde el móvil.
 - **En una fila estrecha, lo secundario baja debajo del título.** Una etiqueta (quién se encarga,
   un estado) a la derecha de un título largo lo estruja a una palabra por línea: en el móvil va
   debajo (`flex-col` y `sm:flex-row`), y en el escritorio vuelve a su sitio.
-- **En el móvil, el título de una fila ocupa hasta dos líneas, no se trunca**
-  (`line-clamp-2 break-words sm:truncate`). Con `truncate`, en 390 px quedan unas 25 letras: «[Prueba]
-  Responder dudas d…» no dice qué hay que hacer. La segunda línea, la de los datos, va alineada con
-  el título (los iconos de la izquierda fuera de ella) y con texto: el proyecto, el estado o la fecha
-  se escriben, no se dejan en un icono o un favicon suelto. Lo que en el escritorio es una columna
-  baja a esa línea; nunca se esconde con `hidden sm:block`, que deja al móvil sin el dato. Un nombre
-  largo de esa línea encoge (`min-w-0` y `truncate`) para que los botones del final no se salgan de
-  la fila. Visto en ruklab, 08/12/2026: en las listas de acciones y tickets solo se leían tres palabras
-  del título, y el proyecto y el estado no salían.
+- **Una fila de listado en el móvil (una acción, un ticket, un seguimiento, un contacto…) se lee
+  así, en todos los listados de gestión** (`list-row`, con `row-project` y `row-person`):
+  - **El título, en dos líneas como mucho** (`line-clamp-2 break-words sm:truncate`), nunca truncado
+    a una: en 390 px son unas 25 letras y «[Prueba] Responder dudas d…» no dice qué hay que hacer.
+  - **Debajo, una sola línea de datos en texto, separados por «/»**: «🌐 ruklab.com / 11 dic /
+    Andrea / 0/3». El proyecto con su favicon delante (`row-project`); fechas cercanas en palabras
+    («Hoy», «Mañana») y las atrasadas en rojo; el estado o el tipo escritos en su color, no en una
+    insignia. Lo largo se corta con «…» (`min-w-0 truncate`): la línea no se parte en dos.
+  - **Solo lo que distingue una fila de otra.** Nada de una bandera de prioridad en cada fila cuando
+    casi todo es «Alta»: solo sale «Urgente», escrito. Quien mira no sale (en su lista se repetiría en
+    cada fila); sale el nombre de otra persona o «Sin asignar» (`row-person`).
+  - **Lo que en el escritorio es una columna baja a esa línea**; nunca se esconde con
+    `hidden sm:block`, que deja al móvil sin el dato.
+  - **Iconos a la izquierda (el estado, la casilla) y los tres puntos arriba a la derecha**, fuera de
+    la línea de datos, que queda alineada con el título. Una insignia de ancho variable a la izquierda
+    (un tipo, un verbo) pasa en el móvil a ser la primera palabra de la línea de datos, o los títulos no
+    quedan alineados.
+  - En el escritorio, la fila de siempre: una línea, título truncado y los datos en columnas.
+  - **Una tabla de registros (`flux:table`) lo hace sola con `resources/css/phone-rows.css`**, importado en
+    `app.css`: por debajo de 640 px, la tabla cuyo nombre enlaza a su ficha (un `record-link`, que lleva
+    `data-record-link`, o un enlace en la primera celda) pasa a filas con el nombre en dos líneas y las demás
+    columnas debajo, separadas por «/». Las tablas de cifras no tienen ese enlace y siguen como tabla; a una
+    que deba seguir siéndolo se le pone `data-phone-rows="off"`. El fichero es el mismo en todos los
+    proyectos: si cambia, se copia a todos.
+
+  Visto en ruklab, 08/12/2026: en las listas de acciones, tickets y seguimientos solo se leían tres
+  palabras del título, el proyecto y el estado no salían en el móvil, y la línea de datos era una
+  hilera de iconos (favicon, bandera, avatar) que no se entendía.
 - **La cabecera de la pantalla: título arriba y botones debajo** cuando no caben a su lado
   (`page-header` lo hace solo, con `flex-wrap` y el título con `min-w-48 flex-1`); una cabecera de
   listado escrita a mano lleva `flex flex-wrap justify-between gap-4`. Un menú de tres puntos solo cabe y se queda a
