@@ -780,6 +780,19 @@ Resúmenes con importes o recuentos por mes, canal o grupo (un dashboard, un inf
   de consulta»).
 - **Cabecera:** `page-header` con `breadcrumbs`; las acciones secundarias, en el
   menú de tres puntos (`record-menu`).
+- **Título del navegador (`<title>`):** cada pantalla pone el suyo; nunca se deja el del layout
+  («Task Manager - Ruk Lab»). Es lo que se lee en la pestaña, en el historial y al buscar entre
+  pestañas abiertas. Se escribe como las migas de pan al revés, de lo concreto a lo general:
+  «Revisar el texto de la home / Lo que necesita de ti la IA», «Clínica Sanz / Plan del mes».
+  - Una ficha (toda ruta con un registro en la URL) nombra el registro: `->title()` en
+    `render()` con su nombre o título, nunca un `#[Title('Seguimiento')]` fijo, que es igual en
+    todas las fichas y no distingue una pestaña de otra.
+  - Un listado puede llevar `#[Title('Seguimientos')]`; si es de un proyecto, con el proyecto.
+  - `tests/Feature/Routing/PageTitlesTest.php` lo vigila (cópialo de ruklab): recorre las rutas
+    de Livewire y falla con una página sin título o con una ficha de título fijo.
+
+  Visto en ruklab, 11/12/2026: la ficha de «Lo que necesita de ti la IA» salía como «Task
+  Manager - Ruk Lab», y once pantallas más tenían el genérico o uno fijo.
 - **Confirmaciones** con toast (`Flux::toast(text:, variant: 'success')`). Si el
   guardado redirige, el mensaje se deja en sesión (`status`) y el toast sale en
   `mount()`.
