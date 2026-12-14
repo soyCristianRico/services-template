@@ -433,6 +433,7 @@ size cannot serve a 40px figure and a 20px card title at once.
 - Fallback: `vendor/bin/pint`
 
 ## Language
+- **Conversation**: with Cristian, always Spanish, even when the skill or the reference being followed is written in English.
 - **Code**: comments, documentation, commit messages, variable names, function names, class names → English
 - **User-visible text**: labels, titles, buttons, placeholders, error messages, toasts, enum labels → Spanish
 - This includes Blade templates, Livewire components, and any text shown in the UI
