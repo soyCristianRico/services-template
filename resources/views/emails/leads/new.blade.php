@@ -1,10 +1,10 @@
 <x-mail::message>
 # Nuevo lead recibido
 
-**Nombre:** {{ $lead->name }}
-**Email:** {{ $lead->email }}
+- **Nombre:** {{ $lead->name }}
+- **Email:** {{ $lead->email }}
 @if ($lead->phone)
-**Teléfono:** {{ $lead->phone }}
+- **Teléfono:** {{ $lead->phone }}
 @endif
 
 @if ($lead->message)
@@ -16,7 +16,7 @@
 @if ($lead->landing)
 **Página:** [{{ $lead->landing->title ?? $lead->landing->slug }}]({{ url('/'.$lead->landing->slug) }})
 @elseif ($lead->source_url)
-**Origen:** {{ $lead->source_url }}
+**Origen:** <span class="break-all">{{ $lead->source_url }}</span>
 @endif
 
 @if (! empty($lead->payload))

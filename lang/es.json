@@ -96,5 +96,14 @@
     "Select a date and time": "Elige una fecha y hora",
     "Select a date and time range": "Elige un intervalo de fechas y horas",
     "Time": "Hora",
-    "Today": "Hoy"
+    "Today": "Hoy",
+    "All rights reserved.": "Todos los derechos reservados.",
+    "Hello!": "Hola:",
+    "Whoops!": "Ha habido un problema",
+    "Regards,": "Un saludo,",
+    "Reset Password Notification": "Cambia tu contraseña",
+    "You are receiving this email because we received a password reset request for your account.": "Nos has pedido cambiar la contraseña de tu cuenta. Elige una nueva con el botón de abajo.",
+    "Reset Password": "Elegir nueva contraseña",
+    "This password reset link will expire in :count minutes.": "El enlace caduca en :count minutos. Si se te pasa, pide otro en la pantalla de acceso.",
+    "If you did not request a password reset, no further action is required.": "Si no lo has pedido tú, ignora este correo: tu contraseña no cambia."
 }
