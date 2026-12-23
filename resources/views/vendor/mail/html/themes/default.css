@@ -216,7 +216,9 @@ img {
     padding: 10px 0;
 }
 
+/* Una dirección larga pegada en un texto libre baja de línea en vez de ensanchar el correo. */
 .content-cell {
+    word-break: break-word;
     max-width: 100vw;
     padding: 32px;
 }

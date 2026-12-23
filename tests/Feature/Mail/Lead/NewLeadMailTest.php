@@ -7,6 +7,19 @@ use App\Models\Lead;
 
 describe('NewLeadMail', function (): void {
     describe('content', function (): void {
+        it('should let a long address pasted in the message wrap inside the email', function (): void {
+            $lead = Lead::factory()->create(['message' => 'https://ejemplo.test/'.str_repeat('pagina', 30)]);
+
+            expect((new NewLeadMail($lead))->render())
+                ->toMatch('/class="content-cell"[^>]*word-break: break-word/');
+        });
+
+        it('should show the extra fields with a readable name, without the empty ones', function (): void {
+            $lead = Lead::factory()->create(['payload' => ['company_size' => 'Diez personas', 'has_web' => true, 'budget' => null]]);
+
+            expect((new NewLeadMail($lead))->extraFields())->toBe(['Company size' => 'Diez personas', 'Has web' => 'Sí']);
+        });
+
         it('should show where the visitor came from, wrapped inside its box', function (): void {
             $url = 'https://example.test/contacto/'.str_repeat('a1b2', 32);
             $lead = Lead::factory()->create(['source_url' => $url]);

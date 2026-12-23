@@ -19,10 +19,10 @@
 **Origen:** <span class="break-all">{{ $lead->source_url }}</span>
 @endif
 
-@if (! empty($lead->payload))
+@if ($extraFields !== [])
 **Datos extra:**
-@foreach ($lead->payload as $key => $value)
-- **{{ $key }}:** {{ is_scalar($value) ? $value : json_encode($value, JSON_UNESCAPED_UNICODE) }}
+@foreach ($extraFields as $label => $value)
+- **{{ $label }}:** {{ $value }}
 @endforeach
 @endif
 
