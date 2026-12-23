@@ -87,6 +87,9 @@ PROJECTS_DIR="$(dirname "$SOURCE_ROOT")"
 INSTALL_DEPS=1
 SEED_DEMO=1
 DB_ENGINE="mysql"
+DB_CLIENT=()
+DB_ERROR=""
+DB_WAIT_SECONDS="${DB_WAIT_SECONDS:-60}"
 SLUG=""
 DOMAIN=""
 DESCRIPTION=""
@@ -102,14 +105,19 @@ Usage: scripts/new-site.sh "Site Name" ["Description"] [options]
 
   --slug <slug>     Override the derived slug (repo + folder name).
   --db <engine>     mysql (default, matches production) or sqlite. The database
-                    and its user are created for you; sudo may ask for your
-                    password. Falls back to SQLite if no server is reachable.
+                    and its user are created for you, without a password once
+                    your user has the permission below. Stops if it cannot
+                    create them; SQLite is used only if you ask for it.
   --domain <host>   Production domain (makerguia.com). Everything derivable from
                     it is written into .env.production.example, ready to paste
                     into Forge. Asked for if omitted.
   --no-demo         Skip the demo content seeding.
   --no-deps         Skip composer install / npm install (and everything after).
+
+Once per computer, let your user create local databases without sudo:
+
 USAGE
+    database_permission_help
 }
 
 log()  { printf '\033[1;34m▸\033[0m %s\n' "$*"; }
@@ -632,11 +640,118 @@ write_mcp_config() {
     esac
 }
 
+# How to let the current Ubuntu user create databases, once per computer.
+# unix_socket means the server checks who is logged in on the machine, so no
+# password is typed or stored anywhere.
+database_permission_help() {
+    cat <<HELP
+    sudo mariadb <<'SQL'
+    CREATE USER IF NOT EXISTS '$(id -un)'@'localhost' IDENTIFIED VIA unix_socket;
+    GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, DROP, REFERENCES, INDEX, ALTER,
+      CREATE TEMPORARY TABLES, LOCK TABLES, EXECUTE, CREATE VIEW, SHOW VIEW,
+      CREATE ROUTINE, ALTER ROUTINE, EVENT, TRIGGER, DELETE HISTORY, CREATE USER,
+      RELOAD, PROCESS, SHOW DATABASES
+      ON *.* TO '$(id -un)'@'localhost' WITH GRANT OPTION;
+SQL
+HELP
+}
+
+# Runs the SQL on stdin with the client require_database settled on, and keeps
+# whatever the server complained about in DB_ERROR.
+run_sql() {
+    DB_ERROR="$("${DB_CLIENT[@]}" 2>&1 >/dev/null)"
+}
+
+# Two databases: the project's and the one the suite wipes on every run.
+# ALTER USER as well as CREATE, so re-running against an existing database
+# leaves .env holding a password that actually works.
+create_databases() {
+    local name="$1" password="$2"
+
+    run_sql <<SQL
+CREATE USER IF NOT EXISTS '$name'@'localhost' IDENTIFIED BY '$password';
+ALTER USER '$name'@'localhost' IDENTIFIED BY '$password';
+CREATE DATABASE IF NOT EXISTS \`$name\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS \`${name}_test\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+GRANT ALL PRIVILEGES ON \`$name\`.* TO '$name'@'localhost';
+GRANT ALL PRIVILEGES ON \`${name}_test\`.* TO '$name'@'localhost';
+FLUSH PRIVILEGES;
+SQL
+}
+
+# Logging in proves nothing about what the user may do, so this creates a
+# throwaway pair of databases with their user, exactly like the real ones, and
+# drops them.
+can_create_databases() {
+    local probe created=0 reason
+    probe="setup_check_$(openssl rand -hex 6)"
+
+    create_databases "$probe" "$(openssl rand -hex 16)" && created=1
+    reason="$DB_ERROR"
+
+    run_sql <<<"DROP USER IF EXISTS '$probe'@'localhost'; DROP DATABASE IF EXISTS \`$probe\`; DROP DATABASE IF EXISTS \`${probe}_test\`;" || true
+
+    DB_ERROR="$reason"
+    [[ "$created" == "1" ]]
+}
+
+# MariaDB takes a while to accept connections on a computer that has just been
+# switched on. Only "cannot connect" (2002, 2003) is worth waiting for; an
+# "access denied" already means the server is up.
+wait_for_database() {
+    local deadline=$((SECONDS + DB_WAIT_SECONDS)) announced=0
+
+    until run_sql <<<"SELECT 1;"; do
+        [[ "$DB_ERROR" =~ ERROR\ (2002|2003) ]] || return 0
+        ((SECONDS < deadline)) || return 1
+
+        if [[ "$announced" == "0" ]]; then
+            log "The database server is not answering yet — waiting up to ${DB_WAIT_SECONDS}s"
+            announced=1
+        fi
+        sleep 2
+    done
+}
+
+# Called before anything is created, so a computer that cannot provide the
+# database stops here instead of leaving a half-made project. It never switches
+# to SQLite on its own: that is only for whoever asks with --db sqlite.
+require_database() {
+    [[ "$DB_ENGINE" == "mysql" ]] || return 0
+
+    local client
+    client="$(command -v mariadb || command -v mysql || true)"
+    [[ -n "$client" ]] || die "No mariadb/mysql client found, so the database cannot be created. Nothing has been created.
+  Install MariaDB (sudo apt install mariadb-server), give your user the one-time
+  permission and run this again:
+
+$(database_permission_help)"
+
+    DB_CLIENT=("$client")
+    wait_for_database || die "The database server did not answer after ${DB_WAIT_SECONDS}s. Nothing has been created.
+  $DB_ERROR
+  Start it (sudo service mariadb start) and run this again."
+
+    can_create_databases && return 0
+
+    if [[ -t 0 ]] && command -v sudo >/dev/null; then
+        log "Your user cannot create databases yet — trying with sudo, which may ask for your password"
+        DB_CLIENT=(sudo "$client")
+        can_create_databases && return 0
+    fi
+
+    die "The database cannot be created. Nothing has been created.
+  $DB_ERROR
+  Give your user permission to create local databases. It is needed only once
+  per computer; run this in a terminal and then this script again:
+
+$(database_permission_help)"
+}
+
 # Production runs MySQL. A site developed on SQLite only meets MySQL's rules on
 # the day it deploys — index key length, strict mode and collation all differ,
-# and each of those has already broken a release. So MySQL is the default and
-# SQLite the escape hatch, with a fallback so a missing server never blocks the
-# bootstrap.
+# and each of those has already broken a release. So MySQL is the default, and
+# SQLite is used only when asked for.
 provision_database() {
     if [[ "$DB_ENGINE" == "sqlite" ]]; then
         log "Using SQLite (--db sqlite)"
@@ -644,42 +759,15 @@ provision_database() {
         return
     fi
 
-    local client
-    client="$(command -v mariadb || command -v mysql || true)"
-
-    if [[ -z "$client" ]]; then
-        warn "No mysql/mariadb client found — falling back to SQLite."
-        warn "Install one and re-run with --db mysql to match production."
-        use_sqlite
-        return
-    fi
-
     local password
     password="$(openssl rand -hex 16)"
 
-    log "Creating the '$SLUG' and '${SLUG}_test' databases (sudo may ask for your password)"
+    log "Creating the '$SLUG' and '${SLUG}_test' databases"
 
-    # Two databases: the site's and the one the suite wipes on every run.
-    # ALTER USER as well as CREATE, so re-running against an existing database
-    # leaves .env holding a password that actually works.
-    if ! sudo "$client" <<SQL
-CREATE DATABASE IF NOT EXISTS \`$SLUG\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE DATABASE IF NOT EXISTS \`${SLUG}_test\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER IF NOT EXISTS '$SLUG'@'localhost' IDENTIFIED BY '$password';
-ALTER USER '$SLUG'@'localhost' IDENTIFIED BY '$password';
-GRANT ALL PRIVILEGES ON \`$SLUG\`.* TO '$SLUG'@'localhost';
-GRANT ALL PRIVILEGES ON \`${SLUG}_test\`.* TO '$SLUG'@'localhost';
-FLUSH PRIVILEGES;
-SQL
-    then
-        printf '\n'
-        warn "Could not create the database — falling back to SQLite so the bootstrap finishes."
-        warn "To move to MySQL later, create it by hand and fill DB_* in .env:"
-        warn "    sudo $client -e \"CREATE DATABASE \\\`$SLUG\\\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\""
-        printf '\n'
-        use_sqlite
-        return
-    fi
+    create_databases "$SLUG" "$password" || die "Could not create the databases, although the check at the start passed.
+  $DB_ERROR
+  $TARGET is half made: once this is fixed, delete that folder and the
+  $ORG/$SLUG repo if it was created, and run this again."
 
     set_env DB_CONNECTION mysql
     set_env DB_HOST 127.0.0.1
@@ -828,6 +916,8 @@ printf '\n'
 if [[ -t 0 ]]; then
     read -r -p "  Press Enter to continue, Ctrl-C to abort (--slug to change it): " _ || true
 fi
+
+require_database
 
 HAS_GH=0
 if command -v gh >/dev/null && gh auth status >/dev/null 2>&1; then

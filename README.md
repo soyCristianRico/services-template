@@ -96,10 +96,15 @@ COOKIE_POLICY_URL=https://alquilergeneradores.com/cookies
 
 ### 4. DB setup (MySQL)
 
-Enter the MySQL shell as root (works out-of-the-box on Ubuntu/Debian via `auth_socket`):
+`scripts/new-site.sh` creates the MariaDB databases and their user by itself, without asking for a password, once
+your Ubuntu user has permission to create local databases. That permission is given once per computer:
+`scripts/new-site.sh --help` prints the command. If the databases cannot be created, the script stops before creating
+anything; it only uses SQLite if you pass `--db sqlite`.
+
+By hand, enter the MariaDB shell (`mariadb` with that permission, `sudo mariadb` without it):
 
 ```bash
-sudo mysql
+mariadb
 ```
 
 Inside the shell, paste line by line (replace `TU_PASSWORD` with the password you'll put in `.env`):
