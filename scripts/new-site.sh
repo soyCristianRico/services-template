@@ -552,8 +552,6 @@ User-agent: ZyBORG
 Disallow: /
 
 ## Bots settings
-User-agent: bingbot
-Crawl-delay: 30
 User-agent: Slurp
 Crawl-delay: 10
 User-agent: Yahoo! Slurp China
