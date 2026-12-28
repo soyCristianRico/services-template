@@ -137,7 +137,7 @@ return [
         [
             'purpose' => 'Analítica web',
             'provider' => 'Google Ireland Limited',
-            'detail' => 'Google Tag Manager y Google Analytics, que sólo se cargan si aceptas las cookies de análisis. Google puede tratar estos datos en Estados Unidos.',
+            'detail' => 'Google Tag Manager se carga en todas las páginas y no guarda cookies. Google Analytics sólo mide tu visita y guarda sus cookies si aceptas las de análisis. Google puede tratar estos datos en Estados Unidos.',
             'url' => 'https://policies.google.com/privacy',
             'requires' => 'services.google_tag_manager.id',
         ],

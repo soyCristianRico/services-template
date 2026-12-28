@@ -26,6 +26,16 @@ describe('LegalRoute', function (): void {
                 ->assertSee('legal@acme.test');
         });
 
+        it('should say that Tag Manager always loads and Analytics waits for the consent', function (): void {
+            config()->set('services.google_tag_manager.id', 'GTM-TEST');
+
+            $this->get('/legal')
+                ->assertSee('Google Tag Manager se carga en todas las páginas y no guarda cookies. Google Analytics sólo mide tu visita y guarda sus cookies si aceptas las de análisis.')
+                ->assertSee('Hasta entonces, y si las rechazas, Google Analytics no mide tu visita.')
+                ->assertDontSee('avisos sin identificador')
+                ->assertDontSee('sólo se cargan si aceptas');
+        });
+
         it('should list every configured processor', function (): void {
             config()->set('legal.processors', [
                 [

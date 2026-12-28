@@ -529,10 +529,9 @@ class extends Component
                                 <strong>Cookies de terceros, de análisis.</strong> Este sitio utiliza Google Analytics, cargado
                                 a través de Google Tag Manager, para entender el uso que se hace del sitio y mejorarlo. Estas
                                 cookies <strong>sólo se instalan si las aceptas</strong> en el aviso que aparece en tu primera
-                                visita. Hasta entonces, y si las rechazas, Google Tag Manager se carga en modo de consentimiento denegado:
-                                no instala cookies ni identifica tu navegador, aunque Google sí recibe avisos sin identificador de
-                                que se ha visto una página, que usa para estimar las visitas en conjunto. Google Analytics no
-                                guarda tu dirección IP.
+                                visita. Hasta entonces, y si las rechazas, Google Analytics no mide tu visita. Lo único que se carga
+                                de Google es Google Tag Manager, el programa que gestiona la medición, que no guarda cookies.
+                                Google Analytics no guarda tu dirección IP.
                             </p>
                         @else
                             <p>
